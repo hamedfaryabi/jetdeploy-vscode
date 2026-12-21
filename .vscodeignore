@@ -1,0 +1,14 @@
+.vscode/**
+.vscode-test/**
+node_modules/**
+out/**
+test/**
+src/**
+!src/config/deploy.schema.json
+*.ts
+*.vsix
+.gitignore
+tsconfig.json
+esbuild.js
+package-lock.json
+**/*.map

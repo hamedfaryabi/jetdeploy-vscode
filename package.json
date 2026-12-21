@@ -1,0 +1,370 @@
+{
+  "name": "jetdeploy",
+  "displayName": "JetDeploy — Local Deployment",
+  "description": "Local-only, auditable VS Code extension replicating JetBrains Tools -> Deployment (SFTP upload, download, diff, sync, and Remote Explorer).",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "deployment",
+    "sftp",
+    "ftp",
+    "sync",
+    "remote",
+    "jetbrains"
+  ],
+  "activationEvents": [
+    "workspaceContains:.vscode/deploy.json",
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "jsonValidation": [
+      {
+        "fileMatch": ".vscode/deploy.json",
+        "url": "./src/config/deploy.schema.json"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "jetdeploy",
+          "title": "Remote Deployment",
+          "icon": "resources/deploy-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "jetdeploy": [
+        {
+          "id": "jetdeploy.remoteExplorer",
+          "name": "Remote Deployment"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "jetdeploy.remoteExplorer",
+        "contents": "No deployment server configured for this workspace.\n[Create .vscode/deploy.json](command:deploy.openConfig)\n[Switch Active Server](command:deploy.selectServer)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "deploy.upload",
+        "title": "Upload to Active Server",
+        "category": "Deploy",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "deploy.uploadTo",
+        "title": "Upload to...",
+        "category": "Deploy",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "deploy.download",
+        "title": "Download from Active Server",
+        "category": "Deploy",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "deploy.compareWithRemote",
+        "title": "Compare with Deployed Version",
+        "category": "Deploy",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "deploy.syncToRemote",
+        "title": "Sync Local to Remote",
+        "category": "Deploy",
+        "icon": "$(sync)"
+      },
+      {
+        "command": "deploy.deleteRemote",
+        "title": "Delete from Remote Server",
+        "category": "Deploy",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "deploy.browseRemote",
+        "title": "Browse Remote Host",
+        "category": "Deploy",
+        "icon": "$(remote-explorer)"
+      },
+      {
+        "command": "deploy.selectServer",
+        "title": "Switch Active Deployment Server",
+        "category": "Deploy",
+        "icon": "$(server)"
+      },
+      {
+        "command": "deploy.toggleUploadOnSave",
+        "title": "Toggle Upload on Save",
+        "category": "Deploy"
+      },
+      {
+        "command": "deploy.setCredentials",
+        "title": "Set/Clear Credentials",
+        "category": "Deploy",
+        "icon": "$(key)"
+      },
+      {
+        "command": "deploy.openConfig",
+        "title": "Open .vscode/deploy.json",
+        "category": "Deploy",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "deploy.remote.refresh",
+        "title": "Refresh",
+        "category": "Deploy",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "deploy.remote.open",
+        "title": "Open Remote File (Read-Only)",
+        "category": "Deploy",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "deploy.remote.download",
+        "title": "Download to Local",
+        "category": "Deploy",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "deploy.remote.compare",
+        "title": "Compare with Local Version",
+        "category": "Deploy",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "deploy.remote.delete",
+        "title": "Delete Remote",
+        "category": "Deploy",
+        "icon": "$(trash)"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "jetdeploy.submenu",
+        "label": "Deployment",
+        "icon": "$(cloud-upload)"
+      }
+    ],
+    "menus": {
+      "jetdeploy.submenu": [
+        {
+          "command": "deploy.upload",
+          "group": "1_transfer@1"
+        },
+        {
+          "command": "deploy.uploadTo",
+          "group": "1_transfer@2"
+        },
+        {
+          "command": "deploy.download",
+          "group": "1_transfer@3"
+        },
+        {
+          "command": "deploy.compareWithRemote",
+          "group": "2_diff@1",
+          "when": "!explorerResourceIsFolder"
+        },
+        {
+          "command": "deploy.syncToRemote",
+          "group": "2_diff@2"
+        },
+        {
+          "command": "deploy.deleteRemote",
+          "group": "3_danger@1"
+        },
+        {
+          "command": "deploy.browseRemote",
+          "group": "4_config@1"
+        },
+        {
+          "command": "deploy.selectServer",
+          "group": "4_config@2"
+        },
+        {
+          "command": "deploy.toggleUploadOnSave",
+          "group": "4_config@3"
+        },
+        {
+          "command": "deploy.openConfig",
+          "group": "4_config@4"
+        }
+      ],
+      "explorer/context": [
+        {
+          "submenu": "jetdeploy.submenu",
+          "group": "7_modification@1"
+        }
+      ],
+      "editor/context": [
+        {
+          "submenu": "jetdeploy.submenu",
+          "group": "7_modification@1",
+          "when": "resourceScheme == file"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "deploy.upload",
+          "group": "navigation@1",
+          "when": "resourceScheme == file"
+        },
+        {
+          "command": "deploy.compareWithRemote",
+          "group": "navigation@2",
+          "when": "resourceScheme == file"
+        },
+        {
+          "submenu": "jetdeploy.submenu",
+          "group": "1_deployment@1",
+          "when": "resourceScheme == file"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "deploy.remote.refresh",
+          "when": "view == jetdeploy.remoteExplorer",
+          "group": "navigation@1"
+        },
+        {
+          "command": "deploy.selectServer",
+          "when": "view == jetdeploy.remoteExplorer",
+          "group": "navigation@2"
+        },
+        {
+          "command": "deploy.openConfig",
+          "when": "view == jetdeploy.remoteExplorer",
+          "group": "navigation@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "deploy.remote.open",
+          "when": "view == jetdeploy.remoteExplorer && viewItem == remoteFile",
+          "group": "inline@1"
+        },
+        {
+          "command": "deploy.remote.compare",
+          "when": "view == jetdeploy.remoteExplorer && viewItem == remoteFile",
+          "group": "inline@2"
+        },
+        {
+          "command": "deploy.remote.download",
+          "when": "view == jetdeploy.remoteExplorer && viewItem == remoteFile",
+          "group": "inline@3"
+        },
+        {
+          "command": "deploy.remote.open",
+          "when": "view == jetdeploy.remoteExplorer && viewItem == remoteFile",
+          "group": "1_actions@1"
+        },
+        {
+          "command": "deploy.remote.compare",
+          "when": "view == jetdeploy.remoteExplorer && viewItem == remoteFile",
+          "group": "1_actions@2"
+        },
+        {
+          "command": "deploy.remote.download",
+          "when": "view == jetdeploy.remoteExplorer && viewItem == remoteFile",
+          "group": "1_actions@3"
+        },
+        {
+          "command": "deploy.remote.delete",
+          "when": "view == jetdeploy.remoteExplorer && viewItem == remoteFile",
+          "group": "2_danger@1"
+        },
+        {
+          "command": "deploy.remote.refresh",
+          "when": "view == jetdeploy.remoteExplorer && viewItem == remoteFolder",
+          "group": "inline@1"
+        },
+        {
+          "command": "deploy.remote.download",
+          "when": "view == jetdeploy.remoteExplorer && viewItem == remoteFolder",
+          "group": "inline@2"
+        },
+        {
+          "command": "deploy.remote.refresh",
+          "when": "view == jetdeploy.remoteExplorer && viewItem == remoteFolder",
+          "group": "1_actions@1"
+        },
+        {
+          "command": "deploy.remote.download",
+          "when": "view == jetdeploy.remoteExplorer && viewItem == remoteFolder",
+          "group": "1_actions@2"
+        },
+        {
+          "command": "deploy.remote.delete",
+          "when": "view == jetdeploy.remoteExplorer && viewItem == remoteFolder",
+          "group": "2_danger@1"
+        },
+        {
+          "command": "deploy.remote.refresh",
+          "when": "view == jetdeploy.remoteExplorer && viewItem == mappingRoot",
+          "group": "inline@1"
+        },
+        {
+          "command": "deploy.remote.refresh",
+          "when": "view == jetdeploy.remoteExplorer && viewItem == mappingRoot",
+          "group": "1_actions@1"
+        },
+        {
+          "command": "deploy.remote.download",
+          "when": "view == jetdeploy.remoteExplorer && viewItem == mappingRoot",
+          "group": "1_actions@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "deploy.remote.open",
+          "when": "false"
+        },
+        {
+          "command": "deploy.remote.download",
+          "when": "false"
+        },
+        {
+          "command": "deploy.remote.compare",
+          "when": "false"
+        },
+        {
+          "command": "deploy.remote.delete",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node esbuild.js",
+    "build:prod": "node esbuild.js --production",
+    "package": "npm run build:prod && npx vsce package --allow-missing-repository",
+    "test": "npm run build:prod && tsc && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "minimatch": "^11.0.20",
+    "ssh2-sftp-client": "^11.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/ssh2": "^1.15.0",
+    "@types/ssh2-sftp-client": "^9.0.5",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.1",
+    "esbuild": "^0.24.0",
+    "ssh2": "^1.16.0",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local.jetdeploy/schemas/deploy.schema.json",
+  "title": "JetDeploy Workspace Configuration",
+  "description": "Configuration for JetDeploy server profiles, path mappings, and deployment behavior. Never store passwords or private key passphrases here; use 'Deploy: Set/Clear Credentials' instead.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["servers"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional JSON Schema reference."
+    },
+    "defaultServer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Name of the default server profile to activate when the workspace opens."
+    },
+    "servers": {
+      "type": "array",
+      "description": "Configured remote server profiles.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "protocol", "host", "username", "mappings"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Unique display name for this server profile (e.g., 'staging', 'production')."
+          },
+          "protocol": {
+            "type": "string",
+            "enum": ["sftp", "ftp", "ftps"],
+            "default": "sftp",
+            "description": "Transfer protocol. 'sftp' is active in Phase 1; 'ftp'/'ftps' are reserved for Phase 2."
+          },
+          "host": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Remote hostname or IP address."
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535,
+            "description": "Remote port (defaults to 22 for SFTP, 21 for FTP/FTPS)."
+          },
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Remote login username."
+          },
+          "authType": {
+            "type": "string",
+            "enum": ["agent", "privateKey", "password"],
+            "default": "agent",
+            "description": "Authentication method. Passwords and key passphrases are stored exclusively in VS Code SecretStorage, never in this file."
+          },
+          "privateKeyPath": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Path to SSH private key file (supports leading '~' expansion). Used when authType is 'privateKey'."
+          },
+          "environment": {
+            "type": "string",
+            "examples": ["development", "staging", "production"],
+            "description": "Environment tag (e.g., 'development', 'staging', 'production'). Profiles marked 'production' trigger safety confirmations when confirmOnProduction is true."
+          },
+          "mappings": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Local-to-remote directory path mappings.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["localPath", "remotePath"],
+              "properties": {
+                "localPath": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Local path relative to the workspace root (e.g., '.' or 'src')."
+                },
+                "remotePath": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Absolute POSIX path on the remote server (e.g., '/var/www/app')."
+                }
+              }
+            }
+          },
+          "exclude": {
+            "type": "array",
+            "description": "Glob patterns excluded from uploads, upload-on-save, and sync ('.vscode/deploy.json' is always excluded).",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": [
+              ".git/**",
+              "node_modules/**",
+              ".vscode/deploy.json",
+              "**/.env*"
+            ]
+          },
+          "uploadOnSave": {
+            "type": "boolean",
+            "default": false,
+            "description": "Automatically upload saved workspace files to this server."
+          },
+          "confirmOnProduction": {
+            "type": "boolean",
+            "default": true,
+            "description": "Require explicit confirmation before uploading/syncing/deleting when environment is 'production'."
+          },
+          "atomicUpload": {
+            "type": "boolean",
+            "default": true,
+            "description": "Upload to a temporary remote file first and atomically rename to avoid partial writes."
+          }
+        }
+      }
+    }
+  }
+}
